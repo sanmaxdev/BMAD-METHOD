@@ -258,19 +258,11 @@ async function main() {
     assert(result.status !== 0 && result.stdout.includes('failed to parse'), 'malformed customization did not HALT');
   });
 
-  test('missing, wrong-type, and non-string keyed values HALT cleanly', () => {
+  test('missing and wrong-type required values HALT cleanly', () => {
     const missing = fixture({ config: baseConfig().replace('user_skill_level = "expert"\n', '') });
     assert(run(missing).stdout.includes('missing config value'), 'missing value accepted');
     const wrong = fixture({ config: baseConfig().replace('user_skill_level = "expert"', 'user_skill_level = 42') });
     assert(run(wrong).stdout.includes('must be a string'), 'wrong type accepted');
-    const keyed = fixture();
-    fs.mkdirSync(path.join(keyed.bmad, 'custom'), { recursive: true });
-    fs.writeFileSync(
-      path.join(keyed.bmad, 'custom', `${keyed.skillName}.toml`),
-      '[[workflow.review_layers]]\nid = 42\nname = "bad"\ninstruction = "bad"\n',
-      'utf8',
-    );
-    assert(run(keyed).stdout.includes('identifier `id` must be a string'), 'non-string id accepted');
   });
 
   test('snapshot-like text inside customization prose is preserved', () => {

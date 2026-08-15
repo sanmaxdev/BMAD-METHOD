@@ -43,9 +43,17 @@ class ConfigUtilsTests(unittest.TestCase):
             ],
         )
 
-    def test_non_string_keyed_identifier_is_rejected(self):
-        with self.assertRaisesRegex(ConfigError, "identifier `id` must be a string"):
-            structural_merge([{"id": "valid"}], [{"id": 42}])
+    def test_non_string_code_uses_string_id_for_keyed_merge(self):
+        base = [{"code": 1, "id": "same", "value": "old"}]
+        override = [{"code": 2, "id": "same", "value": "new"}]
+
+        self.assertEqual(structural_merge(base, override), override)
+
+    def test_non_string_identifiers_fall_back_to_append(self):
+        base = [{"id": 1, "value": "old"}]
+        override = [{"id": 2, "value": "new"}]
+
+        self.assertEqual(structural_merge(base, override), base + override)
 
     def test_present_malformed_optional_layer_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp_dir:
